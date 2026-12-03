@@ -604,14 +604,20 @@
     const zeilen = xs.map((x, i) => [zt(x), zt(ys[i], kon.geld)]);
     const felder = [zFeld('Gesamtgröße (Produkt)', k, { einheit: kon.ke }), auswahl('Die Gesamtgröße gibt an', kon.bed, kon.falsch)];
     let extra = [];
+    if (stufe >= 2) {
+      // Zuordnungsvorschrift in Worten: zugeordnete Größe = Gesamtgröße : Ausgangsgröße (keine feste Schreibweise)
+      const kt = zt(k);
+      felder.push(auswahl('So berechnet man die zugeordnete Größe', `${kon.y} = ${kt} : ${kon.x}`, [`${kon.y} = ${kt} · ${kon.x}`, `${kon.y} = ${kon.x} : ${kt}`, `${kon.y} = ${kt} − ${kon.x}`]));
+      extra.push(`Zuordnungsvorschrift: ${kon.y} = ${kt} : ${kon.x} (zugeordnete Größe = Gesamtgröße : Ausgangsgröße)`);
+    }
     if (stufe === 3) {
       // letzte Zeile: Ausgangsgröße fehlt
       zeilen[3] = [luecke('A'), zt(ys[3], kon.geld)];
       felder.push(zFeld('A', xs[3], { einheit: kon.xe }));
-      extra = [`A: ${$(`${zx(k)} : ${zx(ys[3], kon.geld)} = ${zx(xs[3])}`)}`];
+      extra.push(`A: ${$(`${zx(k)} : ${zx(ys[3], kon.geld)} = ${zx(xs[3])}`)}`);
     }
     return {
-      frage: `Die Zuordnung ${kopf(kon.x, kon.xe)} → ${kopf(kon.y, kon.ye)} ist antiproportional. Bestimme die Gesamtgröße und gib an, was sie hier bedeutet.${stufe === 3 ? ' Ergänze auch den fehlenden Wert.' : ''}`,
+      frage: `Die Zuordnung ${kopf(kon.x, kon.xe)} → ${kopf(kon.y, kon.ye)} ist antiproportional. Bestimme die Gesamtgröße und gib an, was sie hier bedeutet.${stufe >= 2 ? ' Wähle die passende Zuordnungsvorschrift.' : ''}${stufe === 3 ? ' Ergänze auch den fehlenden Wert.' : ''}`,
       bild: tabelleHtml(kopf(kon.x, kon.xe), kopf(kon.y, kon.ye), zeilen),
       felder,
       hinweis: 'Multipliziere in einer vollständigen Zeile die beiden Werte. Überlege, was herauskommt, wenn links 1 steht.',
@@ -642,7 +648,7 @@
         frage: `Die Zuordnung ${kopf(kon.x, kon.xe)} → ${kopf(kon.y, kon.ye)} ist antiproportional. Ergänze die fehlenden Werte.`,
         bild: tabelleHtml(kopf(kon.x, kon.xe), kopf(kon.y, kon.ye), zeilen),
         felder: xs.map((x, i) => zFeld(buchst[i], i === rueck ? x : ys[i], { einheit: i === rueck ? kon.xe : kon.ye })),
-        hinweis: stufe === 1 ? 'Wird der Wert links verdoppelt (verdreifacht, …), so wird der Wert rechts halbiert (gedrittelt, …) – und umgekehrt.' : 'Berechne zuerst die Gesamtgröße (Produkt der ersten Zeile). Jeder fehlende Wert ist dann Gesamtgröße geteilt durch den bekannten Wert.',
+        hinweis: stufe === 1 ? 'Wird der Wert links verdoppelt (verdreifacht, …), so wird der Wert rechts halbiert (gedrittelt, …) – und umgekehrt.' : 'Berechne zuerst die Gesamtgröße (Produkt der ersten Zeile). Dann gilt: zugeordnete Größe = Gesamtgröße : Ausgangsgröße (und umgekehrt).',
         notiz: true,
         loesung: [`Gesamtgröße: ${$(`${zx(x1)} \\cdot ${zx(y1, kon.geld)} = ${zx(k)}`)}`,
           ...xs.map((x, i) => `${buchst[i]}: ${i === rueck ? $(`${zx(k)} : ${zx(ys[i], kon.geld)} = ${zx(x)}`) : $(`${zx(k)} : ${zx(x)} = ${zx(ys[i], kon.geld)}`)}`)],
@@ -828,7 +834,7 @@
       const richtig = ['proportional', 'antiproportional', 'keins von beiden'].indexOf(name);
       const felder = [auswahlFest('Die Zuordnung ist', ['proportional', 'antiproportional', 'keins von beiden'], richtig)];
       const loesung = [
-        typ === 'p' ? 'Der Graph ist eine Gerade (Halbgerade) durch den Ursprung: <b>proportional</b>.'
+        typ === 'p' ? 'Der Graph ist eine Ursprungsgerade (eine Gerade durch den Ursprung): <b>proportional</b>.'
           : typ === 'a' ? 'Der Graph ist eine Hyperbel: Er fällt, kommt der x-Achse immer näher, berührt sie aber nie. <b>Antiproportional</b>.'
             : typ === 'g' ? 'Der Graph ist zwar eine Gerade, geht aber nicht durch den Ursprung: <b>keins von beiden</b>.'
               : 'Der Graph ist keine Gerade durch den Ursprung und keine Hyperbel: <b>keins von beiden</b>.',
@@ -863,7 +869,7 @@
         frage: `Gehört der Graph zu einer proportionalen, einer antiproportionalen oder zu keiner der beiden Zuordnungen?${felder.length > 1 ? ' Beachte die Einteilung der Achsen.' : ''}`,
         bild: graphSvg(o),
         felder,
-        hinweis: 'Proportional: Gerade durch den Ursprung. Antiproportional: Hyperbel – sie fällt und kommt den Achsen immer näher. Lies Punkte nur an Gitterpunkten ab und achte darauf, wofür ein Kästchen steht.',
+        hinweis: 'Proportional: Ursprungsgerade. Antiproportional: Hyperbel – sie fällt und kommt den Achsen immer näher. Lies Punkte nur an Gitterpunkten ab und achte darauf, wofür ein Kästchen steht.',
         notiz: stufe > 1,
         loesung,
       };

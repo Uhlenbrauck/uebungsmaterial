@@ -2,12 +2,12 @@
  * Thema: Proportionale und antiproportionale Zuordnungen (Klasse 7) – Übungen zum laufenden Unterricht
  *
  * Aufbau wie mathematik/klasse-7/rationale-zahlen/thema.js, aber ohne Checkliste (einschaetzung: false):
- * Die Zeilen sind ein Entwurf für den späteren Kompetenzbogen zur Klassenarbeit. Verweise auf Buch,
- * Notizbuch und Realmath werden erst zur Klassenarbeit ergänzt.
+ * Die Zeilen folgen dem Zuordnungsteil des Kompetenzbogens „K 02“ aus dem Vorjahr und sind ein Entwurf
+ * für den Kompetenzbogen zur Klassenarbeit. Verweise auf Buch, Notizbuch und Realmath kommen erst zur Klassenarbeit.
  * Grundlage: AB 05 bis AB 12 und die OneNote-Seiten „Einstieg Antiproportionale Zuordnung“ und
  * „Übungen antiproportionale Zuordnungen“ (Kurs Ma 7a 2026/27).
  *   uebungen   Generatoren aus assets/js/generatoren/zuordnungen.js
- *   zusatz     true = noch mit der Lehrkraft abzustimmen
+ *   zusatz     true = steht nicht auf dem Kompetenzbogen des Vorjahres
  */
 (function (global) {
   'use strict';
@@ -22,37 +22,30 @@
     test: { anzahlProKompetenz: 1, stufen: [2, 2, 3] },
     kompetenzen: [
       {
-        id: 'darstellen',
-        zeilen: ['Ich kann eine Zuordnung in Pfeilschreibweise angeben und Werte aus Tabellen und Graphen ablesen.'],
+        id: 'zuordnung',
+        zeilen: [
+          'Ich kann erklären, was eine Zuordnung ist und …',
+          '… ich kenne die Darstellung von Zuordnungen als Tabelle, Diagramm und Zuordnungsvorschrift.',
+        ],
         uebungen: [
           { gen: 'zu-pfeil', titel: 'Welche Pfeilschreibweise passt?' },
           { gen: 'zu-ablesen', titel: 'Werte aus Tabellen und Graphen ablesen' },
         ],
       },
       {
-        id: 'proportional-erkennen',
-        zeilen: [
-          'Ich kann mit der Vielfachenregel begründen, ob eine Zuordnung proportional ist, und …',
-          '… ich kann mit der Quotientengleichheit prüfen, ob eine Tabelle zu einer proportionalen Zuordnung gehört.',
-        ],
+        id: 'quotientengleichheit',
+        zeilen: ['Ich kann Zuordnungen auf Proportionalität mit Hilfe der Quotientengleichheit untersuchen.'],
         uebungen: [
-          { gen: 'zu-p-kontext', titel: 'Proportional oder nicht? Begründe.' },
           { gen: 'zu-p-tabelle', titel: 'Tabellen mit der Quotientengleichheit prüfen' },
-        ],
-      },
-      {
-        id: 'proportional-berechnen',
-        zeilen: ['Ich kann fehlende Werte einer proportionalen Zuordnung mit einer Pfeiltabelle oder dem Dreisatz berechnen.'],
-        uebungen: [
-          { gen: 'zu-p-pfeiltabelle', titel: 'Tabellen ergänzen' },
-          { gen: 'zu-p-dreisatz', titel: 'Sachaufgaben mit dem Dreisatz' },
+          { gen: 'zu-p-kontext', titel: 'Proportional oder nicht? Begründe.' },
         ],
       },
       {
         id: 'proportionalitaetsfaktor',
         zeilen: [
-          'Ich kann den Proportionalitätsfaktor berechnen und seine Bedeutung im Sachzusammenhang angeben und …',
-          '… ich kann die Zuordnungsvorschrift y = q · x aufstellen und damit Werte berechnen.',
+          'Ich weiß, wie man den Proportionalitätsfaktor einer proportionalen Zuordnung bestimmt und …',
+          '… wie man mit dem Proportionalitätsfaktor die Zuordnungsvorschrift angibt.',
+          'Ich kann die Bedeutung des Proportionalitätsfaktors in Sachaufgaben angeben.',
         ],
         uebungen: [
           { gen: 'zu-p-faktor', titel: 'Proportionalitätsfaktor und seine Bedeutung' },
@@ -60,30 +53,46 @@
         ],
       },
       {
-        id: 'antiproportional-erkennen',
-        zeilen: [
-          'Ich kann begründen, ob eine Zuordnung antiproportional ist, und mit der Produktgleichheit eine Tabelle prüfen und …',
-          '… ich kann die Gesamtgröße berechnen und ihre Bedeutung im Sachzusammenhang angeben.',
-        ],
+        id: 'proportional-dreisatz',
+        zusatz: true,
+        zeilen: ['Ich kann Werte bei proportionalen Zuordnungen mit Hilfe von Dreisatztabellen berechnen.'],
         uebungen: [
-          { gen: 'zu-a-kontext', titel: 'Antiproportional oder nicht? Begründe.' },
-          { gen: 'zu-a-tabelle', titel: 'Tabellen mit der Produktgleichheit prüfen' },
-          { gen: 'zu-a-gesamt', titel: 'Gesamtgröße und ihre Bedeutung' },
+          { gen: 'zu-p-pfeiltabelle', titel: 'Tabellen ergänzen' },
+          { gen: 'zu-p-dreisatz', titel: 'Sachaufgaben mit dem Dreisatz' },
         ],
       },
       {
-        id: 'antiproportional-berechnen',
-        zeilen: ['Ich kann fehlende Werte einer antiproportionalen Zuordnung mit einer Pfeiltabelle oder über die Gesamtgröße berechnen und Sachaufgaben lösen.'],
+        id: 'grundeigenschaft',
+        zeilen: [
+          'Ich kenne die Grundeigenschaft einer antiproportionalen Zuordnung.',
+          'Ich kann bei Zuordnungen in Pfeilschreibweise begründen, ob sie antiproportional sind.',
+        ],
+        uebungen: [{ gen: 'zu-a-kontext', titel: 'Antiproportional oder nicht? Begründe.' }],
+      },
+      {
+        id: 'antiproportional-dreisatz',
+        zeilen: ['Ich kann Werte bei antiproportionalen Zuordnungen mit Hilfe von Dreisatztabellen berechnen.'],
         uebungen: [
           { gen: 'zu-a-pfeiltabelle', titel: 'Tabellen ergänzen' },
           { gen: 'zu-a-sachaufgabe', titel: 'Sachaufgaben (rot: wenn sich mittendrin etwas ändert)' },
         ],
       },
       {
-        id: 'unterscheiden',
-        zeilen: ['Ich kann entscheiden, ob eine Zuordnung proportional, antiproportional oder keins von beiden ist, und passend rechnen.'],
+        id: 'produktgleichheit',
+        zeilen: [
+          'Ich kann Zuordnungen mit Hilfe der Produktgleichheit auf Antiproportionalität untersuchen.',
+          'Ich kann bei antiproportionalen Zuordnungen die Gesamtgröße angeben.',
+        ],
         uebungen: [
-          { gen: 'zu-m-kontext', titel: 'Proportional, antiproportional oder keins von beiden?' },
+          { gen: 'zu-a-tabelle', titel: 'Tabellen mit der Produktgleichheit prüfen' },
+          { gen: 'zu-a-gesamt', titel: 'Gesamtgröße, ihre Bedeutung und die Zuordnungsvorschrift' },
+        ],
+      },
+      {
+        id: 'unterscheiden',
+        zeilen: ['Ich kann bei unbekannten Zuordnungen untersuchen, ob sie proportional, antiproportional oder keins von beidem sind.'],
+        uebungen: [
+          { gen: 'zu-m-kontext', titel: 'Proportional, antiproportional oder keins von beidem?' },
           { gen: 'zu-m-tabelle', titel: 'Tabellen untersuchen' },
           { gen: 'zu-m-sachaufgabe', titel: 'Vermischte Sachaufgaben' },
         ],
@@ -91,7 +100,7 @@
       {
         id: 'graphen',
         zusatz: true,
-        zeilen: ['Ich kann am Graphen erkennen, ob eine Zuordnung proportional oder antiproportional ist, und Werte daraus bestimmen.'],
+        zeilen: ['Ich kann am Graphen erkennen, ob eine Zuordnung proportional (Ursprungsgerade) oder antiproportional (Hyperbel) ist, und Werte daraus bestimmen.'],
         uebungen: [{ gen: 'zu-graph', titel: 'Graphen untersuchen' }],
       },
     ],
