@@ -32,6 +32,7 @@ const ALLE = [
   'assets/js/generatoren/binomialverteilung.js',
   'assets/js/generatoren/klasse5-daten-rechnen.js',
   'assets/js/generatoren/integralrechnung.js',
+  'assets/js/generatoren/zuordnungen.js',
 ];
 
 /**
