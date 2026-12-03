@@ -413,7 +413,7 @@ test('Fehler finden: Aufgabe ist wirklich falsch, Lösung richtig', () => {
   }
 });
 
-for (const pfad of ['mathematik/klasse-5/daten-addieren-subtrahieren/thema.js', 'mathematik/klasse-7/rationale-zahlen/thema.js', 'mathematik/klasse-10/wahrscheinlichkeit-quadratische-gleichungen/thema.js', 'mathematik/q2/binomialverteilung/thema.js', 'mathematik/q1-lk/integralrechnung/thema.js']) test(`Thema ${pfad}: jede Kompetenz hat Checklisten-Zeilen und vorhandene Generatoren`, () => {
+for (const pfad of ['mathematik/klasse-5/daten-addieren-subtrahieren/thema.js', 'mathematik/klasse-7/rationale-zahlen/thema.js', 'mathematik/klasse-7/zuordnungen/thema.js', 'mathematik/klasse-10/wahrscheinlichkeit-quadratische-gleichungen/thema.js', 'mathematik/q2/binomialverteilung/thema.js', 'mathematik/q1-lk/integralrechnung/thema.js']) test(`Thema ${pfad}: jede Kompetenz hat Checklisten-Zeilen und vorhandene Generatoren`, () => {
   const UMt = lade(...ALLE, pfad);
   const ids = new Set();
   for (const k of UMt.thema.kompetenzen) {
@@ -498,5 +498,59 @@ test('Klasse 5: Platzhalter – Probe stimmt', () => {
     if (!a.term) continue;
     const [l, r] = a.term.replace('\\square', String(a.felder[0].antwort.z)).split('=');
     assert.strictEqual(texWert(l), texWert(r), a.term);
+  }
+});
+
+// ---------- Zuordnungen (Klasse 7): Entscheidung passt zu den Zahlen in der Tabelle ----------
+function tabellenWerte(bild) {
+  const zahl = (t) => UM.Bruch.dez(t.replace('−', '-').replace(/\s/g, ''));
+  return [...String(bild).matchAll(/<tr><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)].map((m) => [zahl(m[1]), zahl(m[2])]);
+}
+for (const [name, art] of [['zu-p-tabelle', 'p'], ['zu-a-tabelle', 'a']]) {
+  test(`Zuordnungen: ${name} – richtige Zeile bzw. Entscheidung`, () => {
+    for (const stufe of [1, 2, 3]) {
+      for (let i = 0; i < 500; i++) {
+        const a = UM.generatoren[name](stufe);
+        const w = tabellenWerte(a.bild);
+        const v = w.map(([x, y]) => (art === 'p' ? y.durch(x) : y.mal(x)));
+        const anders = v.map((g, j) => v.filter((h) => h.gleich(g)).length === 1 ? j : -1).filter((j) => j >= 0);
+        const auswahlFeld = a.felder.find((f) => f.art === 'auswahl');
+        if (stufe === 1) {
+          const gleich = v.every((g) => g.gleich(v[0]));
+          assert.strictEqual(auswahlFeld.richtig, gleich ? 0 : 1, `${name} ${stufe}`);
+          a.felder.filter((f) => f.art === 'zahl').forEach((f, j) => assert.ok(f.antwort.gleich(v[j]), `${name}: Zeile ${j + 1}`));
+        } else {
+          const soll = anders.length === 0 ? 0 : anders.length === 1 && w.length > 2 ? anders[0] + 1 : -1;
+          assert.ok(soll >= 0, `${name}: mehr als eine Zeile weicht ab`);
+          assert.strictEqual(auswahlFeld.richtig, soll, `${name} Stufe ${stufe}: ${JSON.stringify(v.map(String))}`);
+        }
+      }
+    }
+  });
+}
+test('Zuordnungen: zu-m-tabelle – Typ passt zu Quotienten und Produkten', () => {
+  for (const stufe of [1, 2, 3]) {
+    for (let i = 0; i < 500; i++) {
+      const a = UM.generatoren['zu-m-tabelle'](stufe);
+      const w = tabellenWerte(a.bild);
+      const q = w.map(([x, y]) => y.durch(x)), p = w.map(([x, y]) => y.mal(x));
+      const typ = q.every((g) => g.gleich(q[0])) ? 0 : p.every((g) => g.gleich(p[0])) ? 1 : 2;
+      assert.strictEqual(a.felder[0].richtig, typ);
+    }
+  }
+});
+test('Zuordnungen: Pfeiltabellen – ergänzte Werte erfüllen Quotienten- bzw. Produktgleichheit', () => {
+  for (const [name, art] of [['zu-p-pfeiltabelle', 'p'], ['zu-a-pfeiltabelle', 'a']]) {
+    for (const stufe of [1, 2, 3]) {
+      for (let i = 0; i < 300; i++) {
+        const a = UM.generatoren[name](stufe);
+        const zeilen = [...a.bild.matchAll(/<tr><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map((m) => [m[1], m[2]]);
+        const felder = Object.fromEntries(a.felder.map((f) => [f.label, f.antwort]));
+        const wert = (t) => { const l = /zu-luecke">([A-C])</.exec(t); return l ? felder[l[1]] : UM.Bruch.dez(t); };
+        const w = zeilen.map(([x, y]) => [wert(x), wert(y)]);
+        const v = w.map(([x, y]) => (art === 'p' ? y.durch(x) : y.mal(x)));
+        assert.ok(v.every((g) => g.gleich(v[0])), `${name} ${stufe}: ${JSON.stringify(zeilen)}`);
+      }
+    }
   }
 });

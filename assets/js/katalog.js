@@ -29,6 +29,12 @@
               pfad: 'mathematik/klasse-7/rationale-zahlen/index.html',
               status: 'neu',
             },
+            {
+              titel: 'Proportionale und antiproportionale Zuordnungen',
+              text: 'Übungen zum Unterricht: Pfeilschreibweise, Vielfachenregel und Quotientengleichheit, Dreisatz, Proportionalitätsfaktor und Zuordnungsvorschrift, Produktgleichheit und Gesamtgröße, Sachaufgaben und Graphen. Mit Abschlusstest.',
+              pfad: 'mathematik/klasse-7/zuordnungen/index.html',
+              status: 'neu',
+            },
           ],
         },
         {
