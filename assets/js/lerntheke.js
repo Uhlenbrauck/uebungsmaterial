@@ -29,7 +29,7 @@
 
   /** true, wenn x höchstens `stellen` Nachkommastellen hat */
   lt.endlich = function (x, stellen) {
-    const f = 10 ** (stellen || 3);
+    const f = 10 ** (stellen === undefined ? 3 : stellen);
     return Math.abs(Math.round(x * f) - x * f) < 1e-6;
   };
 
@@ -56,6 +56,9 @@
   };
   const texZahl = (x) => lt.zahl(x).replace(',', '{,}').replace(' ', '\\,');
   lt.texZahl = texZahl;
+  /** Geldbeträge in € mit zwei Nachkommastellen, wenn nicht ganzzahlig */
+  lt.geld = (x) => (lt.endlich(x, 0) ? lt.zahl(x) : (Math.round(x * 100) / 100).toFixed(2).replace('.', ','));
+  const texGroesse = (x, einheit) => (einheit === '€' ? texZahl(Number(lt.geld(x).replace(/\s/g, '').replace(',', '.'))).replace(/\{,\}(\d)$/, '{,}$10') : texZahl(x));
 
   // ---------------------------------------------------------------- Dreisatztabelle
 
@@ -66,7 +69,7 @@
    */
   lt.tabelle = function ({ kopf, zeilen, pfeile, gesucht }) {
     const n = zeilen.length;
-    let h = `<div class="ds" style="grid-template-rows:auto repeat(${n}, 2.4em)">`;
+    let h = `<div class="ds" style="grid-template-rows:auto repeat(${n}, minmax(2.4em, auto))">`;
     h += `<div class="ds-kopf ds-l">${kopf[0]}</div><div class="ds-kopf ds-r">${kopf[1]}</div>`;
     zeilen.forEach((z, i) => {
       [0, 1].forEach((s) => {
@@ -99,13 +102,13 @@
     const eTex = a.einheit ? `\\,\\text{${a.einheit}}` : '';
     const kopf = [a.groesse || 'Größe', 'Anteil in %'];
     const stellen = a.runden === undefined ? 2 : a.runden;
-    const t = (x) => `$${texZahl(x)}${eTex}$`;
+    const t = (x) => `$${texGroesse(x, a.einheit)}${eTex}$`;
     const tp = (x) => `$${texZahl(x)}$`;
     let zeilen, pfeile, wert, gesucht;
     if (a.gesucht === 'p') {
       wert = (a.W / a.G) * 100;
       const w = runde(wert, stellen);
-      zeilen = [[t(a.G), tp(100)], [t(1), `$${lt.wertTex(100 / a.G, 100, a.G)}$`], [t(a.W), `$\\boxed{${texZahl(w.x)}}$`]];
+      zeilen = [[t(a.G), tp(100)], [t(1), `$${lt.wertTex(100 / a.G, 100, a.G)}$`], [t(a.W), `$${w.gerundet ? '\\approx ' : ''}\\boxed{${texZahl(w.x)}}$`]];
       pfeile = [[`$:${texZahl(a.G)}$`, `$:${texZahl(a.G)}$`], [`$\\cdot ${texZahl(a.W)}$`, `$\\cdot ${texZahl(a.W)}$`]];
       gesucht = [2, 1];
       return { tabelle: lt.tabelle({ kopf, zeilen, pfeile, gesucht }), wert, gerundet: w.gerundet, text: `${w.gerundet ? '≈ ' : ''}${lt.zahl(w.x)} %` };
@@ -113,20 +116,50 @@
     if (a.gesucht === 'W') {
       wert = (a.G / 100) * a.p;
       const w = runde(wert, stellen);
-      zeilen = [[t(a.G), tp(100)], [`$${lt.wertTex(a.G / 100, a.G, 100)}${eTex}$`, tp(1)], [`$\\boxed{${texZahl(w.x)}${eTex}}$`, tp(a.p)]];
+      zeilen = [[t(a.G), tp(100)], [`$${lt.wertTex(a.G / 100, a.G, 100)}${eTex}$`, tp(1)], [`$${w.gerundet ? '\\approx ' : ''}\\boxed{${texGroesse(w.x, a.einheit)}${eTex}}$`, tp(a.p)]];
       pfeile = [[`$:100$`, `$:100$`], [`$\\cdot ${texZahl(a.p)}$`, `$\\cdot ${texZahl(a.p)}$`]];
       gesucht = [2, 0];
-      return { tabelle: lt.tabelle({ kopf, zeilen, pfeile, gesucht }), wert, gerundet: w.gerundet, text: `${w.gerundet ? '≈ ' : ''}${lt.zahl(w.x)}${e}` };
+      return { tabelle: lt.tabelle({ kopf, zeilen, pfeile, gesucht }), wert, gerundet: w.gerundet, text: `${w.gerundet ? '≈ ' : ''}${a.einheit === '€' ? lt.geld(w.x) : lt.zahl(w.x)}${e}` };
     }
     if (a.gesucht === 'G') {
       wert = (a.W / a.p) * 100;
       const w = runde(wert, stellen);
-      zeilen = [[t(a.W), tp(a.p)], [`$${lt.wertTex(a.W / a.p, a.W, a.p)}${eTex}$`, tp(1)], [`$\\boxed{${texZahl(w.x)}${eTex}}$`, tp(100)]];
+      zeilen = [[t(a.W), tp(a.p)], [`$${lt.wertTex(a.W / a.p, a.W, a.p)}${eTex}$`, tp(1)], [`$${w.gerundet ? '\\approx ' : ''}\\boxed{${texGroesse(w.x, a.einheit)}${eTex}}$`, tp(100)]];
       pfeile = [[`$:${texZahl(a.p)}$`, `$:${texZahl(a.p)}$`], [`$\\cdot 100$`, `$\\cdot 100$`]];
       gesucht = [2, 0];
-      return { tabelle: lt.tabelle({ kopf, zeilen, pfeile, gesucht }), wert, gerundet: w.gerundet, text: `${w.gerundet ? '≈ ' : ''}${lt.zahl(w.x)}${e}` };
+      return { tabelle: lt.tabelle({ kopf, zeilen, pfeile, gesucht }), wert, gerundet: w.gerundet, text: `${w.gerundet ? '≈ ' : ''}${a.einheit === '€' ? lt.geld(w.x) : lt.zahl(w.x)}${e}` };
     }
     throw new Error('prozentDreisatz: gesucht muss p, W oder G sein');
+  };
+
+  /**
+   * Grundaufgabe mit Formel (Hilfe 6): p = W/G · 100, W = G · p/100, G = W/p · 100 (p ohne %-Zeichen).
+   * Ergebnis: { html (gesucht/gegeben + Rechnung), wert, text }
+   */
+  lt.prozentFormel = function (a) {
+    const stellen = a.runden === undefined ? 2 : a.runden;
+    const eTex = a.einheit ? `\\,\\text{${a.einheit}}` : '';
+    const z = texZahl;
+    let wert, zeile, geg, text;
+    if (a.gesucht === 'p') {
+      wert = (a.W / a.G) * 100;
+      geg = `W = ${texGroesse(a.W, a.einheit)}${eTex},\\; G = ${texGroesse(a.G, a.einheit)}${eTex}`;
+      zeile = `p = \\dfrac{W}{G}\\cdot 100 = \\dfrac{${texGroesse(a.W, a.einheit)}}{${texGroesse(a.G, a.einheit)}}\\cdot 100`;
+    } else if (a.gesucht === 'W') {
+      wert = (a.G * a.p) / 100;
+      geg = `G = ${texGroesse(a.G, a.einheit)}${eTex},\\; p = ${z(a.p)}`;
+      zeile = `W = G\\cdot\\dfrac{p}{100} = ${texGroesse(a.G, a.einheit)}\\cdot\\dfrac{${z(a.p)}}{100}`;
+    } else if (a.gesucht === 'G') {
+      wert = (a.W / a.p) * 100;
+      geg = `W = ${texGroesse(a.W, a.einheit)}${eTex},\\; p = ${z(a.p)}`;
+      zeile = `G = \\dfrac{W}{p}\\cdot 100 = \\dfrac{${texGroesse(a.W, a.einheit)}}{${z(a.p)}}\\cdot 100`;
+    } else throw new Error('prozentFormel: gesucht muss p, W oder G sein');
+    const w = runde(wert, stellen);
+    const e = a.gesucht === 'p' ? '' : eTex;
+    zeile += ` ${w.gerundet ? '\\approx' : '='} ${a.gesucht === 'p' ? z(w.x) : texGroesse(w.x, a.einheit)}${e}`;
+    text = a.gesucht === 'p' ? `${w.gerundet ? '≈ ' : ''}${lt.zahl(w.x)}\u00a0%` : `${w.gerundet ? '≈ ' : ''}${a.einheit === '€' ? lt.geld(w.x) : lt.zahl(w.x)}${a.einheit ? '\u00a0' + a.einheit : ''}`;
+    const html = `<p class="lt-formel">Ges.: $${a.gesucht}$; geg.: $${geg}$<br>$${zeile}$</p>`;
+    return { html, wert, text, gerundet: w.gerundet };
   };
 
   function runde(x, stellen) {
@@ -138,12 +171,24 @@
 
   const buchstabe = (i) => String.fromCharCode(97 + i) + ')';
 
+  /** Buchstaben der Teilaufgaben: a), b), …; eigene Angaben (bst) bleiben, ein eigenes „b)“ zählt mit */
+  function buchstaben(teile) {
+    let n = 0;
+    return teile.map((t) => {
+      if (t.bst === undefined) return buchstabe(n++);
+      if (/^[a-z]\)$/.test(t.bst)) n = t.bst.charCodeAt(0) - 96;
+      return t.bst;
+    });
+  }
+
   /** Teilaufgaben im Raster (spalten) */
   function teileHtml(teile, spalten, feld) {
     let h = `<ol class="lt-teile" style="--spalten:${spalten || 1}">`;
+    const bst = buchstaben(teile);
     teile.forEach((t, i) => {
+      if (t.bst === '' && !t[feld]) return;
       const inhalt = typeof t === 'string' ? t : t[feld];
-      h += `<li><span class="lt-bst">${t.bst !== undefined ? t.bst : buchstabe(i)}</span><span class="lt-teil">${inhalt == null ? '' : inhalt}</span></li>`;
+      h += `<li><span class="lt-bst">${bst[i]}</span><span class="lt-teil">${inhalt == null ? '' : inhalt}</span></li>`;
     });
     return h + '</ol>';
   }
@@ -154,6 +199,9 @@
     if (t.ds) {
       const r = lt.prozentDreisatz(t.ds);
       h += `<div class="lt-ds-loesung">${r.tabelle}<p class="lt-ergebnis">${t.l || r.text}</p></div>`;
+    } else if (t.fo) {
+      const r = lt.prozentFormel(t.fo);
+      h += `<div class="lt-fo-loesung">${r.html}<p class="lt-ergebnis">${t.l || r.text}</p></div>`;
     } else if (t.l != null) h += t.l;
     return h;
   }
@@ -242,10 +290,11 @@
       h += `<details class="lt-loesung"><summary>Lösung anzeigen</summary><div>`;
       if (a.loesungHtml) h += a.loesungHtml;
       if (a.teile) {
-        const mitDs = a.teile.some((t) => t.ds);
+        const mitDs = a.teile.some((t) => t.ds || t.fo);
         h += `<ol class="lt-teile${mitDs ? ' lt-teile-ds' : ''}" style="--spalten:${mitDs ? (a.loesungSpalten || 2) : (a.spalten || 1)}">`;
+        const bst = buchstaben(a.teile);
         a.teile.forEach((t, k) => {
-          h += `<li><span class="lt-bst">${t.bst !== undefined ? t.bst : buchstabe(k)}</span><span class="lt-teil">${teilLoesung(t)}</span></li>`;
+          h += `<li><span class="lt-bst">${bst[k]}</span><span class="lt-teil">${teilLoesung(t)}</span></li>`;
         });
         h += '</ol>';
       }
@@ -283,10 +332,84 @@
       h += `<a class="lt-kachel stufe-${s.stufe}" href="loesung.html?station=${s.nr}"><b>Station ${s.nr}</b><span>${s.titel}</span></a>`;
     });
     h += '</div>';
-    h += '<h2>Zum Drucken</h2><p>Stationsblätter (A4) und Hilfekarten (A5 quer). Drucken oder als PDF speichern über das Druckmenü des Browsers.</p><ul class="lt-druck">';
+    h += '<h2>Zum Drucken</h2><p>Laufzettel und Stationsblätter (A4), Hilfekarten (A5 quer). Drucken oder als PDF speichern über das Druckmenü des Browsers.</p><ul class="lt-druck">';
+    h += '<li><a href="laufzettel.html">Laufzettel</a></li>';
     L.stationen.forEach((s) => { h += `<li><a href="blatt.html?station=${s.nr}">Station ${s.nr}: ${s.titel}</a></li>`; });
     L.hilfen.forEach((k) => { h += `<li><a href="hilfe.html?nr=${k.nr}">Hilfe ${k.nr}: ${k.titel}</a></li>`; });
     return h + '</ul>';
+  };
+
+  // ---------------------------------------------------------------- Laufzettel (A4)
+
+  lt.laufzettel = function () {
+    const L = UM.lerntheke;
+    let h = '<main class="lt-inhalt lt-laufzettel">';
+    h += '<p class="lt-name">Name: <span></span></p>';
+    if (L.regeln) h += `<div class="lt-regeln"><b>So arbeitest du mit der Lerntheke</b><ul>${L.regeln.map((r) => `<li>${r}</li>`).join('')}</ul></div>`;
+    h += '<table class="lt-lauf"><thead><tr><th>Station</th><th>Thema</th><th>Hilfe</th><th>bearbeitet am</th><th>kontrolliert</th><th>Fragen / Bemerkungen</th></tr></thead><tbody>';
+    L.stationen.forEach((s) => {
+      const abschnitt = (L.abschnitte || {})[s.nr];
+      if (abschnitt) h += `<tr class="lt-lauf-abschnitt"><td colspan="6">${abschnitt}</td></tr>`;
+      h += `<tr><td class="lt-lauf-nr stufe-${s.stufe}">${s.nr}</td><td>${s.titel}</td><td>${hilfenKurz(s) || '–'}</td><td></td><td class="lt-lauf-haken"><span></span></td><td></td></tr>`;
+    });
+    h += '</tbody></table>';
+    h += `<p class="lt-link">Lösungen aller Stationen: ${(L.basisUrl || '').replace(/^https?:\/\//, '')}</p>`;
+    return rahmen(kopf('Laufzettel', L.titel, 'lt-kopf-lauf'), fuss(L, 'Hilfekarten H1–H' + L.hilfen.length), h + '</main>');
+  };
+
+  // ---------------------------------------------------------------- Seiten füllen
+
+  /**
+   * Verteilt den Schreibraum so, dass jede A4-Seite bis unten gefüllt ist: Aufgaben werden der Reihe nach
+   * auf Seiten gelegt (eine Aufgabe wird nie geteilt); der Rest einer Seite geht an die letzte Aufgabe darauf.
+   * Seitenwechsel werden fest gesetzt, damit Bildschirm und Druck übereinstimmen.
+   */
+  lt.fuelleSeiten = function (ziel) {
+    const mm = 96 / 25.4;
+    const seiteH = (297 - 10 - 8) * mm; // A4 minus Seitenränder (siehe @page in blatt.html)
+    const fussH = 7 * mm; // Platzhalter für die Fußzeile im Druck (.lt-fuss-platz)
+    const sicher = 6 * mm;
+    const kopfH = ziel.querySelector('.lt-rahmen > thead').getBoundingClientRect().height;
+    const verfuegbar = seiteH - kopfH - fussH - sicher;
+    const main = ziel.querySelector('.lt-inhalt');
+    const hoehe = (el) => {
+      const cs = global.getComputedStyle(el);
+      return el.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+    };
+    // Seiten bilden
+    const seiten = [[]];
+    let benutzt = 0;
+    for (const b of [...main.children]) {
+      const h = hoehe(b);
+      if (benutzt + h > verfuegbar && seiten[seiten.length - 1].length) {
+        seiten.push([]);
+        benutzt = 0;
+        const wechsel = global.document.createElement('div');
+        wechsel.className = 'lt-seitenwechsel';
+        main.insertBefore(wechsel, b);
+      }
+      seiten[seiten.length - 1].push({ b, h });
+      benutzt += h;
+    }
+    // Rest jeder Seite anteilig auf die Schreibflächen verteilen; zweimal, weil Abstände (margin) erst
+    // nach dem Verteilen genau messbar sind: gemessen wird die Spanne vom ersten bis zum letzten Block der Seite.
+    const spanne = (seite) => {
+      const a = seite[0].b, z = seite[seite.length - 1].b;
+      const ca = global.getComputedStyle(a), cz = global.getComputedStyle(z);
+      return z.getBoundingClientRect().bottom + parseFloat(cz.marginBottom) - (a.getBoundingClientRect().top - parseFloat(ca.marginTop));
+    };
+    for (let runde = 0; runde < 2; runde++) {
+      for (const seite of seiten) {
+        const rest = verfuegbar - spanne(seite);
+        const flaechen = seite.map((x) => x.b.querySelector('.lt-platz')).filter(Boolean);
+        const summe = flaechen.reduce((s, f) => s + f.getBoundingClientRect().height, 0);
+        if (Math.abs(rest) < 1 || !summe) continue;
+        for (const f of flaechen) {
+          const h = f.getBoundingClientRect().height;
+          f.style.height = Math.max(10 * mm, h + (rest * h) / summe) + 'px';
+        }
+      }
+    }
   };
 
   // ---------------------------------------------------------------- Start
@@ -299,17 +422,19 @@
       if (art === 'blatt') html = lt.blatt(Number(p.get('station')));
       else if (art === 'loesung') html = lt.loesung(Number(p.get('station')));
       else if (art === 'hilfe') html = lt.hilfe(Number(p.get('nr')));
+      else if (art === 'laufzettel') html = lt.laufzettel();
       else html = lt.uebersicht();
     } catch (e) {
       html = `<p class="lt-fehler">${e.message}. <a href="index.html">Zur Übersicht</a></p>`;
     }
     ziel.innerHTML = html;
-    if (art !== 'uebersicht' && art !== 'loesung') global.document.body.classList.add('lt-druck-' + art);
+    if (art !== 'uebersicht' && art !== 'loesung') global.document.body.classList.add('lt-druck-' + (art === 'laufzettel' ? 'blatt' : art));
     const titel = ziel.querySelector('.lt-box-links');
     if (titel) global.document.title = titel.textContent + ' · ' + (ziel.querySelector('.lt-box-rechts') || {}).textContent + ' – ' + UM.lerntheke.titel;
     if (global.renderMathInElement) {
       global.renderMathInElement(ziel, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
     }
+    if (art === 'blatt') lt.fuelleSeiten(ziel);
     global.document.body.dataset.fertig = '1';
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -50,14 +50,26 @@ for (const datei of lerntheken) {
         assert.ok(a.teile || a.loesungHtml, `${wo}: keine Lösung`);
         (a.teile || []).forEach((t, k) => {
           const w = `${wo}${String.fromCharCode(97 + k)})`;
-          assert.ok(t.ds || t.l != null, `${w}: keine Lösung`);
+          assert.ok(t.ds || t.fo || t.l != null, `${w}: keine Lösung`);
           pruefeTex(t.a, w); pruefeTex(t.l, w);
-          if (t.ds) {
-            const r = UM.lt.prozentDreisatz(t.ds);
-            const { G, W, p } = t.ds;
-            const erwartet = t.ds.gesucht === 'p' ? (W / G) * 100 : t.ds.gesucht === 'W' ? (G * p) / 100 : (W * 100) / p;
+          for (const [art, a] of [['ds', t.ds], ['fo', t.fo]]) {
+            if (!a) continue;
+            const r = art === 'ds' ? UM.lt.prozentDreisatz(a) : UM.lt.prozentFormel(a);
+            const { G, W, p } = a;
+            const erwartet = a.gesucht === 'p' ? (W / G) * 100 : a.gesucht === 'W' ? (G * p) / 100 : (W * 100) / p;
             assert.ok(Math.abs(r.wert - erwartet) < 1e-9, `${w}: Ergebnis`);
-            pruefeTex(r.tabelle, w);
+            pruefeTex(r.tabelle || r.html, w);
+          }
+          // periodische Dezimalzahlen: gedruckte Periode passt zum Bruch
+          if (t.periodisch) {
+            const { a, b, d, p } = t.periodisch;
+            const wert = (tex) => {
+              const m = tex.replace(/\{,\}/, ',').match(/^(\d+),(\d*)\\overline\{(\d+)\}$/);
+              assert.ok(m, `${w}: Periode „${tex}“ nicht lesbar`);
+              return Number(m[1] + '.' + m[2] + m[3].repeat(12).slice(0, 14));
+            };
+            assert.ok(Math.abs(wert(d) - a / b) < 1e-9, `${w}: Dezimalzahl`);
+            assert.ok(Math.abs(wert(p) - (a / b) * 100) < 1e-7, `${w}: Prozent`);
           }
         });
       });
@@ -65,5 +77,6 @@ for (const datei of lerntheken) {
       UM.lt.blatt(s.nr); UM.lt.loesung(s.nr);
     }
     for (const k of L.hilfen) { pruefeTex(k.html, `Hilfe ${k.nr}`); UM.lt.hilfe(k.nr); }
+    UM.lt.uebersicht(); UM.lt.laufzettel();
   });
 }

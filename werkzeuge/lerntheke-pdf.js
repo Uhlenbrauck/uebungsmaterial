@@ -29,6 +29,7 @@ async function main() {
   }));
   const datei = (s) => s.replace(/[\\/:*?"<>|]/g, '-');
   const auftraege = [
+    { url: 'laufzettel.html', name: `${L.titel} - Laufzettel.pdf` },
     ...L.stationen.map((s) => ({ url: `blatt.html?station=${s.nr}`, name: `${L.titel} - Station ${String(s.nr).padStart(2, '0')} ${s.stufe === 'gruen' ? 'grün' : s.stufe} - ${s.titel}.pdf` })),
     ...L.hilfen.map((h) => ({ url: `hilfe.html?nr=${h.nr}`, name: `${L.titel} - Hilfe ${String(h.nr).padStart(2, '0')} - ${h.titel}.pdf` })),
   ];
