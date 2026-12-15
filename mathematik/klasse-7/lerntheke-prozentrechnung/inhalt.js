@@ -75,15 +75,16 @@ Prozentangaben werden mit dem <span class="blau">Symbol %</span> gekennzeichnet,
 <h4>(1) <span class="blau">Brüche in Prozentschreibweise</span> umwandeln</h4>
 <p>Ist der <span class="blau">Nenner eines Bruchs schon 100</span>, schreibt man einfach den Zähler vor das Prozentsymbol.</p>
 <div class="bsp"><span>$\\frac{1}{100} = 1\\,\\%$</span><span>$\\frac{37}{100} = 37\\,\\%$</span><span>$\\frac{12{,}5}{100} = 12{,}5\\,\\%$</span></div>
-<p>Ist der <span class="blau">Nenner nicht 100</span>, kann der Bruch aber auf Hundertstel erweitert oder gekürzt werden, erweitert oder kürzt man und geht dann wie oben vor.</p>
+<p>Ist der <span class="blau">Nenner nicht 100</span>, erweitert oder kürzt man den Bruch auf Hundertstel und geht dann wie oben vor.</p>
 <div class="bsp"><span>$\\frac{3}{20} = \\frac{15}{100} = 15\\,\\%$</span><span>$\\frac{21}{30} = \\frac{7}{10} = \\frac{70}{100} = 70\\,\\%$</span><span>$\\frac{24}{800} = \\frac{3}{100} = 3\\,\\%$</span></div>
-<p>Kann der <span class="blau">Bruch nicht auf den Nenner 100 gebracht werden</span>, wandelt man ihn erst in eine Dezimalzahl um und dann die Dezimalzahl in Prozent.</p>
+<p>Kann der <span class="blau">Bruch nicht auf den Nenner 100 gebracht werden</span>, teilt man den Zähler durch den Nenner und wandelt die Dezimalzahl wie in (2) in Prozent um. Achte bei periodischen Dezimalzahlen darauf, welche Ziffern sich wiederholen.</p>
+<div class="bsp"><span>$\\frac{3}{8} = 3 : 8 = 0{,}375 = 37{,}5\\,\\%$</span><span>$\\frac{1}{3} = 0{,}\\overline{3} = 33{,}\\overline{3}\\,\\%$</span></div>
 <h4>(2) <span class="blau">Dezimalzahlen in Prozentschreibweise</span> umwandeln</h4>
 <p>Man verschiebt das <span class="blau">Komma um zwei Stellen nach rechts</span> und ergänzt das %-Symbol. Dabei müssen eventuell Nullen ergänzt werden.</p>
 <div class="bsp"><span>$1{,}3 = 1{,}30 = 130\\,\\%$</span><span>$0{,}174 = 17{,}4\\,\\%$</span><span>$7 = 7{,}00 = 700\\,\\%$</span></div>
 <h4>(3) <span class="blau">Prozentschreibweise in Brüche</span> umwandeln</h4>
 <p>Man schreibt die Zahl vor dem Prozentzeichen als Zähler eines Bruchs mit Nenner 100 und kürzt. Steht im Zähler eine Kommazahl, erweitert man so, dass kein Komma mehr vorkommt.</p>
-<div class="bsp"><span>$2\\,\\% = \\frac{2}{100} = \\frac{1}{50}$</span><span>$17\\,\\% = \\frac{17}{100}$</span><span>$12{,}5\\,\\% = \\frac{12{,}5}{100} = \\frac{125}{1000} = \\frac{1}{8}$</span></div>
+<div class="bsp"><span>$2\\,\\% = \\frac{2}{100} = \\frac{1}{50}$</span><span>$17\\,\\% = \\frac{17}{100}$</span><span>$120\\,\\% = \\frac{120}{100} = \\frac{6}{5} = 1\\frac{1}{5}$</span><span>$12{,}5\\,\\% = \\frac{12{,}5}{100} = \\frac{125}{1000} = \\frac{1}{8}$</span></div>
 <h4>(4) <span class="blau">Prozentschreibweise in Dezimalzahlen</span> umwandeln</h4>
 <p>Man verschiebt das <span class="blau">Komma um zwei Stellen nach links</span> und lässt das %-Symbol weg. Eventuell müssen Nullen ergänzt werden.</p>
 <div class="bsp"><span>$7\\,\\% = 0{,}07$</span><span>$12{,}5\\,\\% = 0{,}125$</span><span>$0{,}4\\,\\% = 0{,}004$</span></div>`;
@@ -102,6 +103,9 @@ Prozentangaben werden mit dem <span class="blau">Symbol %</span> gekennzeichnet,
 <h4>(4) Prozentrechnung als Zuordnung</h4>
 <p>Man kann jeder Größe ihren Anteil in Prozent zuordnen. Dem <span class="blau">Grundwert</span> ist immer der Anteil 100 % zugeordnet, dem <span class="gruen-t">Prozentwert</span> der <span class="rot-t">Prozentsatz</span>.</p>
 <div class="bsp">${lt.tabelle({ kopf: ['Anzahl Kinder', 'Anteil in %'], zeilen: [['$28$', '$100$'], ['$21$', '$75$']] })}${lt.tabelle({ kopf: ['Größe', 'Anteil in %'], zeilen: [['<span class="blau">Grundwert $G$</span>', '$100$'], ['<span class="gruen-t">Prozentwert $W$</span>', '$p$']] })}</div>
+<h4>(5) Veränderungen in Prozent</h4>
+<p>Fragt man, <b>um wie viel Prozent</b> sich etwas verändert hat, ist der <span class="blau">alte Wert der Grundwert</span> und die <span class="gruen-t">Änderung der Prozentwert</span>.</p>
+<div class="bsp"><span>Preis vorher 50 ct, jetzt 55 ct: &nbsp;<span class="blau">$G = 50\\,\\text{ct}$</span>, <span class="gruen-t">$W = 5\\,\\text{ct}$</span></span></div>
 <h4>Zusammenfassung</h4>
 <div class="bsp">${tabelle(['Bruchrechnung', 'Prozentrechnung'], [['<span class="rot-t">Anteil</span>', '<span class="blau">Ganzes</span>', '<span class="gruen-t">Teil</span>'], ['<span class="rot-t">Prozentsatz</span>', '<span class="blau">Grundwert</span>', '<span class="gruen-t">Prozentwert</span>']])}</div>`;
 
@@ -144,18 +148,18 @@ Zur doppelten, dreifachen, … Größe gehört der doppelte, dreifache, … Ante
 <p>Es gibt <span class="blau">drei Formeln der Prozentrechnung</span>: für den <b>Prozentsatz</b>, den <b>Prozentwert</b> und den <b>Grundwert</b>. Du hast sie aus der Dreisatztabelle hergeleitet.</p>
 <p><b>Vorgehen:</b> 1. Finde heraus, welche Größe gesucht und welche gegeben sind. 2. Notiere die passende Formel. 3. Setze die gegebenen Werte ein. 4. Berechne das Ergebnis und notiere eine Antwort.</p>
 <p><span class="rot-t">Beachte:</span> In den Formeln steht $p$ für die Zahl <b>vor</b> dem Prozentzeichen. Beim Einsetzen steht also nie ein Prozentzeichen; im Ergebnis für $p$ musst du es wieder ergänzen.</p>
-<h4>(1) <span class="rot-t">Prozentsatz</span> berechnen</h4>
+<div class="lt-block"><h4>(1) <span class="rot-t">Prozentsatz</span> berechnen</h4>
 <p><b>Beispiel:</b> Wie viel Prozent sind 15 € von 75 €?</p>
 <div class="bsp"><span>Ges.: $p$; geg.: $W = 15\\,€$, $G = 75\\,€$</span><span>$p = \\dfrac{W}{G}\\cdot 100 = \\dfrac{15}{75}\\cdot 100 = 20$</span></div>
 <p>Antwort: 15 € sind 20 % von 75 €.</p>
-<h4>(2) <span class="gruen-t">Prozentwert</span> berechnen</h4>
+</div><div class="lt-block"><h4>(2) <span class="gruen-t">Prozentwert</span> berechnen</h4>
 <p><b>Beispiel:</b> Berechne 19 % von 2517 g.</p>
 <div class="bsp"><span>Ges.: $W$; geg.: $p = 19$, $G = 2517\\,\\text{g}$</span><span>$W = G\\cdot\\dfrac{p}{100} = 2517\\cdot\\dfrac{19}{100} = 478{,}23$</span></div>
 <p>Antwort: 19 % von 2517 g sind 478,23 g.</p>
-<h4>(3) <span class="blau">Grundwert</span> berechnen</h4>
+</div><div class="lt-block"><h4>(3) <span class="blau">Grundwert</span> berechnen</h4>
 <p><b>Beispiel:</b> Auf einer Fähre fahren 304 Personen mit. Damit ist sie zu 76 % belegt. Wie viele Personen kann die Fähre höchstens befördern?</p>
 <div class="bsp"><span>Ges.: $G$; geg.: $W = 304$, $p = 76$</span><span>$G = \\dfrac{W}{p}\\cdot 100 = \\dfrac{304}{76}\\cdot 100 = 400$</span></div>
-<p>Antwort: Die Fähre kann höchstens 400 Personen befördern.</p>`;
+<p>Antwort: Die Fähre kann höchstens 400 Personen befördern.</p></div>`;
 
   // -------------------------------------------------------------- Lerntheke
 
@@ -366,7 +370,7 @@ Zur doppelten, dreifachen, … Größe gehört der doppelte, dreifache, … Ante
         ],
       },
       {
-        nr: 8, stufe: 'gelb', titel: 'Prozentsatz mit Dreisatz berechnen', hilfen: [3], hinweis: DREISATZ,
+        nr: 8, stufe: 'gelb', titel: 'Prozentsatz mit Dreisatz berechnen', hilfen: [2, 3], hinweis: DREISATZ,
         aufgaben: [
           {
             titel: 'Reduzierte Preise', platz: 12,
