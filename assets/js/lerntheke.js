@@ -104,28 +104,32 @@
     const stellen = a.runden === undefined ? 2 : a.runden;
     const t = (x) => `$${texGroesse(x, a.einheit)}${eTex}$`;
     const tp = (x) => `$${texZahl(x)}$`;
+    // farbig: true färbt Grundwert blau, Prozentwert grün, Prozentsatz rot (wie auf den Hilfekarten)
+    const FARBE = { G: '#2e74b5', W: '#00b050', p: '#e00000' };
+    const k = (x, m) => (a.farbig ? m.replace(/^\$(.*)\$$/, `$\\textcolor{${FARBE[x]}}{$1}$`) : m);
+    const kp = (x, m) => (a.farbig ? m.replace(/^\$([:]|\\cdot )(.*)\$$/, `$$$1\\textcolor{${FARBE[x]}}{$2}$`) : m);
     let zeilen, pfeile, wert, gesucht;
     if (a.gesucht === 'p') {
       wert = (a.W / a.G) * 100;
       const w = runde(wert, stellen);
-      zeilen = [[t(a.G), tp(100)], [t(1), `$${lt.wertTex(100 / a.G, 100, a.G)}$`], [t(a.W), `$${w.gerundet ? '\\approx ' : ''}\\boxed{${texZahl(w.x)}}$`]];
-      pfeile = [[`$:${texZahl(a.G)}$`, `$:${texZahl(a.G)}$`], [`$\\cdot ${texZahl(a.W)}$`, `$\\cdot ${texZahl(a.W)}$`]];
+      zeilen = [[k('G', t(a.G)), tp(100)], [t(1), `$${lt.wertTex(100 / a.G, 100, a.G)}$`], [k('W', t(a.W)), k('p', `$${w.gerundet ? '\\approx ' : ''}\\boxed{${texZahl(w.x)}}$`)]];
+      pfeile = [[`$:${texZahl(a.G)}$`, `$:${texZahl(a.G)}$`], [`$\\cdot ${texZahl(a.W)}$`, `$\\cdot ${texZahl(a.W)}$`]].map((r, i) => r.map((m) => kp(i ? 'W' : 'G', m)));
       gesucht = [2, 1];
       return { tabelle: lt.tabelle({ kopf, zeilen, pfeile, gesucht }), wert, gerundet: w.gerundet, text: `${w.gerundet ? '≈ ' : ''}${lt.zahl(w.x)} %` };
     }
     if (a.gesucht === 'W') {
       wert = (a.G / 100) * a.p;
       const w = runde(wert, stellen);
-      zeilen = [[t(a.G), tp(100)], [`$${lt.wertTex(a.G / 100, a.G, 100)}${eTex}$`, tp(1)], [`$${w.gerundet ? '\\approx ' : ''}\\boxed{${texGroesse(w.x, a.einheit)}${eTex}}$`, tp(a.p)]];
-      pfeile = [[`$:100$`, `$:100$`], [`$\\cdot ${texZahl(a.p)}$`, `$\\cdot ${texZahl(a.p)}$`]];
+      zeilen = [[k('G', t(a.G)), tp(100)], [`$${lt.wertTex(a.G / 100, a.G, 100)}${eTex}$`, tp(1)], [k('W', `$${w.gerundet ? '\\approx ' : ''}\\boxed{${texGroesse(w.x, a.einheit)}${eTex}}$`), k('p', tp(a.p))]];
+      pfeile = [[`$:100$`, `$:100$`], [`$\\cdot ${texZahl(a.p)}$`, `$\\cdot ${texZahl(a.p)}$`].map((m) => kp('p', m))];
       gesucht = [2, 0];
       return { tabelle: lt.tabelle({ kopf, zeilen, pfeile, gesucht }), wert, gerundet: w.gerundet, text: `${w.gerundet ? '≈ ' : ''}${a.einheit === '€' ? lt.geld(w.x) : lt.zahl(w.x)}${e}` };
     }
     if (a.gesucht === 'G') {
       wert = (a.W / a.p) * 100;
       const w = runde(wert, stellen);
-      zeilen = [[t(a.W), tp(a.p)], [`$${lt.wertTex(a.W / a.p, a.W, a.p)}${eTex}$`, tp(1)], [`$${w.gerundet ? '\\approx ' : ''}\\boxed{${texGroesse(w.x, a.einheit)}${eTex}}$`, tp(100)]];
-      pfeile = [[`$:${texZahl(a.p)}$`, `$:${texZahl(a.p)}$`], [`$\\cdot 100$`, `$\\cdot 100$`]];
+      zeilen = [[k('W', t(a.W)), k('p', tp(a.p))], [`$${lt.wertTex(a.W / a.p, a.W, a.p)}${eTex}$`, tp(1)], [k('G', `$${w.gerundet ? '\\approx ' : ''}\\boxed{${texGroesse(w.x, a.einheit)}${eTex}}$`), tp(100)]];
+      pfeile = [[`$:${texZahl(a.p)}$`, `$:${texZahl(a.p)}$`].map((m) => kp('p', m)), [`$\\cdot 100$`, `$\\cdot 100$`]];
       gesucht = [2, 0];
       return { tabelle: lt.tabelle({ kopf, zeilen, pfeile, gesucht }), wert, gerundet: w.gerundet, text: `${w.gerundet ? '≈ ' : ''}${a.einheit === '€' ? lt.geld(w.x) : lt.zahl(w.x)}${e}` };
     }
