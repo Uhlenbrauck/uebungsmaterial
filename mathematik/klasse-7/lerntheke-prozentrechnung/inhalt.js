@@ -18,6 +18,12 @@
   const bruchProzent = (a, b) => proz((a / b) * 100);
   /** Prozent p als vollständig gekürzter Bruch (bei p > 100 als gemischte Zahl) */
   const prozentBruch = (p) => `$${lt.bruchTex(Number.isInteger(p) ? p : p * 10, Number.isInteger(p) ? 100 : 1000, true)}$`;
+  /** Farben der Größen wie auf den Hilfekarten: Prozentsatz rot, Grundwert blau, Prozentwert grün */
+  const KLASSE = { p: 'rot-t', G: 'blau', W: 'gruen-t' };
+  const TEXFARBE = { p: '#e00000', G: '#2e74b5', W: '#00b050' };
+  const f = (x, inhalt) => `<span class="${KLASSE[x]}">${inhalt}</span>`;
+  /** farbige Variable in TeX */
+  const c = (x) => `\\textcolor{${TEXFARBE[x]}}{${x}}`;
   const DREISATZ = 'Bearbeite alle Aufgaben dieser Station mit einer Dreisatztabelle.';
   const FORMELN = 'Benutze bei allen Aufgaben die Formeln.';
   const ROT = 'Rote Aufgaben sind schwierig. Rechne mit Dreisatz oder mit Formeln, wie du möchtest. Sprich vorher mit deiner Lehrkraft ab, ob du sie bearbeitest.';
@@ -90,7 +96,7 @@ Prozentangaben werden mit dem <span class="blau">Symbol %</span> gekennzeichnet,
 <div class="bsp"><span>$7\\,\\% = 0{,}07$</span><span>$12{,}5\\,\\% = 0{,}125$</span><span>$0{,}4\\,\\% = 0{,}004$</span></div>`;
 
   const H2 = `
-<p>In der <span class="blau">Prozentrechnung</span> rechnet man mit Größen, die sich auf <span class="blau">Prozentangaben</span> beziehen. Sie hängt eng mit der <span class="blau">Bruchrechnung</span> und mit <span class="blau">Zuordnungen</span> zusammen.</p>
+<p>In der <b>Prozentrechnung</b> rechnet man mit Größen, die sich auf <b>Prozentangaben</b> beziehen. Sie hängt eng mit der <b>Bruchrechnung</b> und mit <b>Zuordnungen</b> zusammen.</p>
 <h4>(1) Ausdrucksweisen in der Bruchrechnung</h4>
 <p>Die wichtigen Begriffe der Bruchrechnung sind <span class="rot-t">Anteil</span>, <span class="blau">Ganzes</span> und <span class="gruen-t">Teil</span> (des Ganzen).</p>
 <div class="bsp"><span><span class="rot-t">$\\frac{3}{4}$</span> von <span class="blau">28 Kindern</span> sind <span class="gruen-t">21 Kinder</span>.</span></div>
@@ -102,7 +108,7 @@ Prozentangaben werden mit dem <span class="blau">Symbol %</span> gekennzeichnet,
 <div class="bsp">${tabelle(['Begriff', 'Abkürzung'], [['<span class="rot-t">Prozentsatz</span>', '<span class="blau">Grundwert</span>', '<span class="gruen-t">Prozentwert</span>'], ['$p\\,\\%$', '$G$', '$W$']])}</div>
 <h4>(4) Prozentrechnung als Zuordnung</h4>
 <p>Man kann jeder Größe ihren Anteil in Prozent zuordnen. Dem <span class="blau">Grundwert</span> ist immer der Anteil 100 % zugeordnet, dem <span class="gruen-t">Prozentwert</span> der <span class="rot-t">Prozentsatz</span>.</p>
-<div class="bsp">${lt.tabelle({ kopf: ['Anzahl Kinder', 'Anteil in %'], zeilen: [['$28$', '$100$'], ['$21$', '$75$']] })}${lt.tabelle({ kopf: ['Größe', 'Anteil in %'], zeilen: [['<span class="blau">Grundwert $G$</span>', '$100$'], ['<span class="gruen-t">Prozentwert $W$</span>', '$p$']] })}</div>
+<div class="bsp">${lt.tabelle({ kopf: ['Anzahl Kinder', 'Anteil in %'], zeilen: [['$28$', '$100$'], ['$21$', '$75$']] })}${lt.tabelle({ kopf: ['Größe', 'Anteil in %'], zeilen: [['<span class="blau">Grundwert $G$</span>', '$100$'], ['<span class="gruen-t">Prozentwert $W$</span>', '<span class="rot-t">$p$</span>']] })}</div>
 <h4>(5) Veränderungen in Prozent</h4>
 <p>Fragt man, <b>um wie viel Prozent</b> sich etwas verändert hat, ist der <span class="blau">alte Wert der Grundwert</span> und die <span class="gruen-t">Änderung der Prozentwert</span>.</p>
 <div class="bsp"><span>Preis vorher 50 ct, jetzt 55 ct: &nbsp;<span class="blau">$G = 50\\,\\text{ct}$</span>, <span class="gruen-t">$W = 5\\,\\text{ct}$</span></span></div>
@@ -114,27 +120,27 @@ Prozentangaben werden mit dem <span class="blau">Symbol %</span> gekennzeichnet,
   const frage = '$\\boxed{\\;?\\;}$';
   function hilfeDreisatz(gesucht) {
     const name = { p: 'Prozentsatz', W: 'Prozentwert', G: 'Grundwert' }[gesucht];
-    const kurz = { p: 'Prozentsatz $p\\,\\%$', W: 'Prozentwert $W$', G: 'Grundwert $G$' };
+    const kurz = { p: f('p', 'Prozentsatz $p\\,\\%$'), W: f('W', 'Prozentwert $W$'), G: f('G', 'Grundwert $G$') };
     const gegeben = ['G', 'W', 'p'].filter((x) => x !== gesucht).map((x) => kurz[x]).join(', ');
     const k = ['Größe', 'Anteil in %'];
     const allg = {
-      p: { zeilen: [['Grundwert $G$', '$100$'], ['$1$', leer], ['Prozentwert $W$', frage]], pfeile: [['$:G$', '$:G$'], ['$\\cdot W$', '$\\cdot W$']] },
-      W: { zeilen: [['Grundwert $G$', '$100$'], [leer, '$1$'], [frage, '$p$']], pfeile: [['$:100$', '$:100$'], ['$\\cdot p$', '$\\cdot p$']] },
-      G: { zeilen: [['Prozentwert $W$', '$p$'], [leer, '$1$'], [frage, '$100$']], pfeile: [['$:p$', '$:p$'], ['$\\cdot 100$', '$\\cdot 100$']] },
+      p: { zeilen: [[kurz.G, '$100$'], ['$1$', leer], [kurz.W, f('p', frage)]], pfeile: [[`$:${c('G')}$`, `$:${c('G')}$`], [`$\\cdot ${c('W')}$`, `$\\cdot ${c('W')}$`]] },
+      W: { zeilen: [[kurz.G, '$100$'], [leer, '$1$'], [f('W', frage), f('p', '$p$')]], pfeile: [['$:100$', '$:100$'], [`$\\cdot ${c('p')}$`, `$\\cdot ${c('p')}$`]] },
+      G: { zeilen: [[kurz.W, f('p', '$p$')], [leer, '$1$'], [f('G', frage), '$100$']], pfeile: [[`$:${c('p')}$`, `$:${c('p')}$`], ['$\\cdot 100$', '$\\cdot 100$']] },
     }[gesucht];
     const bsp = {
-      p: { text: 'Von den 825 Schülerinnen und Schülern eines Gymnasiums waren 132 bei der Mathenacht. Wie viel Prozent haben teilgenommen?', geg: '$G = 825$, $W = 132$', ds: { gesucht: 'p', G: 825, W: 132, groesse: 'Anzahl Personen' }, tipp: 'Rechne im Zwischenschritt mit Brüchen: $\\frac{100}{825}\\cdot 132 = \\frac{13\\,200}{825} = 16$.', antwort: 'Es haben 16 % der Schülerinnen und Schüler teilgenommen.' },
-      W: { text: 'Bei der Planung rechnet man damit, dass von den 825 Schülerinnen und Schülern 12 % an der Mathenacht teilnehmen. Mit wie vielen Personen wird gerechnet?', geg: '$G = 825$, $p = 12$', ds: { gesucht: 'W', G: 825, p: 12, groesse: 'Anzahl Personen' }, tipp: 'Rechne im Zwischenschritt mit Brüchen: $\\frac{825}{100}\\cdot 12 = \\frac{9\\,900}{100} = 99$.', antwort: 'Es wird mit 99 Personen gerechnet.' },
-      G: { text: 'An einer anderen Schule haben 6 % an der Mathenacht teilgenommen. Die Zeitung berichtet von 54 Teilnehmenden. Wie viele Schülerinnen und Schüler hat die Schule?', geg: '$W = 54$, $p = 6$', ds: { gesucht: 'G', W: 54, p: 6, groesse: 'Anzahl Personen' }, tipp: 'Rechne im Zwischenschritt mit Brüchen: $\\frac{54}{6}\\cdot 100 = 900$.', antwort: 'Die Schule hat 900 Schülerinnen und Schüler.' },
+      p: { text: 'Von den 825 Schülerinnen und Schülern eines Gymnasiums waren 132 bei der Mathenacht. Wie viel Prozent haben teilgenommen?', geg: `${f('G', '$G = 825$')}, ${f('W', '$W = 132$')}`, ds: { gesucht: 'p', G: 825, W: 132, groesse: 'Anzahl Personen' }, tipp: 'Rechne im Zwischenschritt mit Brüchen: $\\frac{100}{825}\\cdot 132 = \\frac{13\\,200}{825} = 16$.', antwort: 'Es haben 16 % der Schülerinnen und Schüler teilgenommen.' },
+      W: { text: 'Bei der Planung rechnet man damit, dass von den 825 Schülerinnen und Schülern 12 % an der Mathenacht teilnehmen. Mit wie vielen Personen wird gerechnet?', geg: `${f('G', '$G = 825$')}, ${f('p', '$p = 12$')}`, ds: { gesucht: 'W', G: 825, p: 12, groesse: 'Anzahl Personen' }, tipp: 'Rechne im Zwischenschritt mit Brüchen: $\\frac{825}{100}\\cdot 12 = \\frac{9\\,900}{100} = 99$.', antwort: 'Es wird mit 99 Personen gerechnet.' },
+      G: { text: 'An einer anderen Schule haben 6 % an der Mathenacht teilgenommen. Die Zeitung berichtet von 54 Teilnehmenden. Wie viele Schülerinnen und Schüler hat die Schule?', geg: `${f('W', '$W = 54$')}, ${f('p', '$p = 6$')}`, ds: { gesucht: 'G', W: 54, p: 6, groesse: 'Anzahl Personen' }, tipp: 'Rechne im Zwischenschritt mit Brüchen: $\\frac{54}{6}\\cdot 100 = 900$.', antwort: 'Die Schule hat 900 Schülerinnen und Schüler.' },
     }[gesucht];
     return `
-<p>Es gibt <span class="blau">drei Grundaufgaben der Prozentrechnung</span>: das Berechnen des <b>Prozentsatzes</b>, des <b>Prozentwertes</b> und des <b>Grundwertes</b>.
-Hier wird gezeigt, wie man den <span class="rot-t">${name}</span> mit einer Dreisatztabelle berechnet.</p>
+<p>Es gibt <b>drei Grundaufgaben der Prozentrechnung</b>: das Berechnen des ${f('p', 'Prozentsatzes')}, des ${f('W', 'Prozentwertes')} und des ${f('G', 'Grundwertes')}.
+Hier wird gezeigt, wie man den ${f(gesucht, name)} mit einer Dreisatztabelle berechnet.</p>
 <p>In Hilfe 2 wurde gezeigt, dass die Zuordnungstabelle der Prozentrechnung so aussieht:</p>
-<div class="bsp">${lt.tabelle({ kopf: k, zeilen: [['<span class="blau">Grundwert $G$</span>', '$100$'], ['<span class="gruen-t">Prozentwert $W$</span>', '$p$']] })}</div>
-<p><b>gesucht:</b> <span class="rot-t">${kurz[gesucht]}</span> &nbsp; <b>gegeben:</b> ${gegeben}</p>
+<div class="bsp">${lt.tabelle({ kopf: k, zeilen: [[kurz.G, '$100$'], [kurz.W, f('p', '$p$')]] })}</div>
+<p><b>gesucht:</b> ${kurz[gesucht]} &nbsp; <b>gegeben:</b> ${gegeben}</p>
 <p>Man beginnt mit der Zeile, in der beide Werte bekannt sind. Dann wird eine <b>1</b> als Zwischenzahl auf der Seite der <b>gegebenen</b> Größe eingefügt.
-Zur doppelten, dreifachen, … Größe gehört der doppelte, dreifache, … Anteil. Die Zuordnung ist also <span class="blau">proportional</span>, und die Rechenpfeile sind auf beiden Seiten gleich:</p>
+Zur doppelten, dreifachen, … Größe gehört der doppelte, dreifache, … Anteil. Die Zuordnung ist also <b>proportional</b>, und die Rechenpfeile sind auf beiden Seiten gleich:</p>
 <div class="bsp">${lt.tabelle({ kopf: k, zeilen: allg.zeilen, pfeile: allg.pfeile })}</div>
 <h4>Beispiel</h4>
 <p><b>Aufgabe:</b> ${bsp.text}</p>
@@ -145,20 +151,20 @@ Zur doppelten, dreifachen, … Größe gehört der doppelte, dreifache, … Ante
   }
 
   const H6 = `
-<p>Es gibt <span class="blau">drei Formeln der Prozentrechnung</span>: für den <b>Prozentsatz</b>, den <b>Prozentwert</b> und den <b>Grundwert</b>. Du hast sie aus der Dreisatztabelle hergeleitet.</p>
+<p>Es gibt <b>drei Formeln der Prozentrechnung</b>: für den ${f('p', 'Prozentsatz')}, den ${f('W', 'Prozentwert')} und den ${f('G', 'Grundwert')}. Du hast sie aus der Dreisatztabelle hergeleitet.</p>
 <p><b>Vorgehen:</b> 1. Finde heraus, welche Größe gesucht und welche gegeben sind. 2. Notiere die passende Formel. 3. Setze die gegebenen Werte ein. 4. Berechne das Ergebnis und notiere eine Antwort.</p>
-<p><span class="rot-t">Beachte:</span> In den Formeln steht $p$ für die Zahl <b>vor</b> dem Prozentzeichen. Beim Einsetzen steht also nie ein Prozentzeichen; im Ergebnis für $p$ musst du es wieder ergänzen.</p>
+<p><b>Beachte:</b> In den Formeln steht $${c('p')}$ für die Zahl <b>vor</b> dem Prozentzeichen. Beim Einsetzen steht also nie ein Prozentzeichen; im Ergebnis für $p$ musst du es wieder ergänzen.</p>
 <div class="lt-block"><h4>(1) <span class="rot-t">Prozentsatz</span> berechnen</h4>
 <p><b>Beispiel:</b> Wie viel Prozent sind 15 € von 75 €?</p>
-<div class="bsp"><span>Ges.: $p$; geg.: $W = 15\\,€$, $G = 75\\,€$</span><span>$p = \\dfrac{W}{G}\\cdot 100 = \\dfrac{15}{75}\\cdot 100 = 20$</span></div>
+<div class="bsp"><span>Ges.: $${c('p')}$; geg.: $${c('W')} = 15\\,€$, $${c('G')} = 75\\,€$</span><span>$${c('p')} = \\dfrac{${c('W')}}{${c('G')}}\\cdot 100 = \\dfrac{15}{75}\\cdot 100 = 20$</span></div>
 <p>Antwort: 15 € sind 20 % von 75 €.</p>
 </div><div class="lt-block"><h4>(2) <span class="gruen-t">Prozentwert</span> berechnen</h4>
 <p><b>Beispiel:</b> Berechne 19 % von 2517 g.</p>
-<div class="bsp"><span>Ges.: $W$; geg.: $p = 19$, $G = 2517\\,\\text{g}$</span><span>$W = G\\cdot\\dfrac{p}{100} = 2517\\cdot\\dfrac{19}{100} = 478{,}23$</span></div>
+<div class="bsp"><span>Ges.: $${c('W')}$; geg.: $${c('p')} = 19$, $${c('G')} = 2517\\,\\text{g}$</span><span>$${c('W')} = ${c('G')}\\cdot\\dfrac{${c('p')}}{100} = 2517\\cdot\\dfrac{19}{100} = 478{,}23$</span></div>
 <p>Antwort: 19 % von 2517 g sind 478,23 g.</p>
 </div><div class="lt-block"><h4>(3) <span class="blau">Grundwert</span> berechnen</h4>
 <p><b>Beispiel:</b> Auf einer Fähre fahren 304 Personen mit. Damit ist sie zu 76 % belegt. Wie viele Personen kann die Fähre höchstens befördern?</p>
-<div class="bsp"><span>Ges.: $G$; geg.: $W = 304$, $p = 76$</span><span>$G = \\dfrac{W}{p}\\cdot 100 = \\dfrac{304}{76}\\cdot 100 = 400$</span></div>
+<div class="bsp"><span>Ges.: $${c('G')}$; geg.: $${c('W')} = 304$, $${c('p')} = 76$</span><span>$${c('G')} = \\dfrac{${c('W')}}{${c('p')}}\\cdot 100 = \\dfrac{304}{76}\\cdot 100 = 400$</span></div>
 <p>Antwort: Die Fähre kann höchstens 400 Personen befördern.</p></div>`;
 
   // -------------------------------------------------------------- Lerntheke
