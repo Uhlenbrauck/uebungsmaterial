@@ -1,0 +1,2 @@
+qrcode-generator 1.4.4 von Kazuhiko Arase, MIT-Lizenz (siehe Kopf von qrcode.js).
+Quelle: npm-Paket qrcode-generator. Erzeugt QR-Codes im Browser, ohne Netzzugriff.

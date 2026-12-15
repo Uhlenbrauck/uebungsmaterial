@@ -1,0 +1,178 @@
+/* Lerntheken: Design der Stationskarten und Hilfekarten (Kopfbalken, „Aufgabe 1 | …“, Fußzeile mit Hilfe-Feld).
+   Keine externen Schriften: Arial Black / Arial Narrow / Times New Roman, wo vorhanden, sonst ähnliche Systemschriften. */
+:root {
+  --gruen: #00b050;
+  --gelb: #ffff00;
+  --rot: #ff0000;
+  --grau: #a5a5a5;
+  --lila: #7030a0;
+  --pfeil: #ed7d31;
+  --kopf-schrift: "Arial Black", "Inter Black", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --text-schrift: "Times New Roman", "Liberation Serif", Times, serif;
+  --fuss-schrift: "Arial Narrow", "Liberation Sans Narrow", "Inter", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body.lt { margin: 0; font-family: var(--text-schrift); color: #000; background: #fff; font-size: 11.5pt; line-height: 1.35; }
+.lt-seite { max-width: 900px; margin: 0 auto; padding: 1rem; }
+
+/* Kopfbalken */
+.lt-kopf { display: grid; grid-template-columns: 30% 1fr; gap: 1.2%; }
+.lt-box {
+  border-radius: 7px; padding: .15em .6em; text-align: center; font-family: var(--kopf-schrift); font-weight: 900;
+  font-size: 15pt; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lt-box-rechts { font-size: 12.5pt; line-height: 1.6; }
+.stufe-gruen .lt-box { background: var(--gruen); }
+.stufe-gelb .lt-box { background: var(--gelb); }
+.stufe-rot .lt-box { background: var(--rot); color: #000; }
+.lt-kopf-hilfe .lt-box { background: var(--lila); color: #fff; }
+
+/* Fußzeile */
+.lt-fuss {
+  display: grid; grid-template-columns: 1fr 35% 1fr; align-items: center; border-top: 1px solid #000;
+  font-family: var(--fuss-schrift); font-size: 9.5pt; padding-top: 1px;
+}
+.lt-fuss span:last-child { text-align: right; }
+.lt-fuss-hilfe { background: var(--lila); color: #fff; text-align: center; min-height: 1.4em; }
+
+/* Aufgaben */
+.lt-aufgabe-titel {
+  font: bold 10.5pt var(--text-schrift); margin: .7em 0 .25em; padding-bottom: 1px; border-bottom: 1px solid #000;
+}
+.lt-auftrag { margin: .2em 0 .3em; }
+.lt-aufgabe p { margin: .2em 0; }
+.lt-teile {
+  list-style: none; margin: .25em 0; padding: 0; display: grid; grid-template-columns: repeat(var(--spalten), 1fr);
+  gap: .35em 1.2em;
+}
+.lt-teile li { display: flex; gap: .4em; align-items: baseline; }
+.lt-bst { min-width: 1.3em; }
+.lt-teile .katex { font-size: 1.1em; }
+.lt-hinweis b { color: #e00; font-size: 1.3em; }
+
+/* Schreibraum: Kästchen 5 mm */
+.lt-platz {
+  margin: .35em 0 .2em; border: 1px solid #c8c8c8;
+  background-image: linear-gradient(#d4d4d4 1px, transparent 1px), linear-gradient(90deg, #d4d4d4 1px, transparent 1px);
+  background-size: 5mm 5mm; background-position: -1px -1px;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+
+/* Info-Zeile mit QR-Code */
+.lt-info { display: flex; justify-content: space-between; align-items: center; gap: 1em; margin-top: .4em; font-size: 10pt; }
+.lt-info p { margin: .1em 0; }
+.lt-link a { font-family: var(--fuss-schrift); color: #000; text-decoration: none; }
+.lt-qr { display: block; }
+
+/* Tabellen in Aufgaben (z. B. Bruch – Dezimalzahl – Prozent) */
+.lt-tab { border-collapse: collapse; margin: .3em 0; }
+.lt-tab th, .lt-tab td { border: 1px solid #b03080; padding: .25em .6em; min-width: 4.2em; height: 2.3em; text-align: center; }
+.lt-tab th { background: #f2d7e8; text-align: left; font-weight: bold; }
+
+/* Dreisatztabelle mit Rechenpfeilen */
+.ds {
+  display: inline-grid; grid-template-columns: minmax(3.6em, max-content) minmax(5.5em, auto) minmax(5.5em, auto) minmax(3.6em, max-content); margin: .3em 0;
+  font-family: var(--text-schrift);
+}
+.ds-kopf { font-weight: bold; text-align: center; padding: .1em .6em; grid-row: 1; border-bottom: 1px solid #000; }
+.ds-zelle { display: flex; align-items: center; justify-content: center; padding: .15em .6em; border-bottom: 1px solid #000; }
+.ds-l { grid-column: 2; border-right: 1px solid #000; }
+.ds-r { grid-column: 3; }
+.ds-gesucht .katex .boxed, .ds-gesucht .boxed { border-color: #c00; }
+.ds-pfeil { position: relative; display: flex; align-items: center; pointer-events: none; }
+.ds-pfeil.links { grid-column: 1; justify-content: flex-start; }
+.ds-pfeil.rechts { grid-column: 4; justify-content: flex-end; }
+.ds-pfeil svg { position: absolute; top: 0; height: 100%; width: 1.4em; overflow: visible; }
+.ds-pfeil.links svg { right: 0; }
+.ds-pfeil.rechts svg { left: 0; }
+.ds-pfeil path { fill: none; stroke: var(--pfeil); stroke-width: 2.2; vector-effect: non-scaling-stroke; }
+.ds-pfeil > span { font-size: .85em; color: #333; white-space: nowrap; }
+.ds-pfeil.links > span { margin-right: 1.9em; }
+.ds-pfeil.rechts > span { margin-left: 1.9em; }
+
+/* Hilfekarte */
+.lt-kopf-hilfe { position: relative; padding-right: 15mm; }
+.lt-birne { position: absolute; right: 0; top: -1mm; width: 13mm; height: 16mm; }
+.lt-spalten { columns: 2; column-gap: 7mm; font-size: 10pt; text-align: justify; hyphens: auto; }
+.lt-spalten > :first-child { margin-top: 0; }
+.lt-spalten h4 { font: bold 10pt var(--text-schrift); border-bottom: 1px solid #000; margin: .6em 0 .25em; break-after: avoid; }
+.lt-spalten p { margin: .2em 0; }
+.lt-spalten .bsp { display: flex; justify-content: space-around; flex-wrap: wrap; gap: .2em 1em; margin: .25em 0; break-inside: avoid; }
+.lt-spalten .katex { font-size: 1.05em; }
+.lt-spalten .bsp .katex { font-size: 1.2em; }
+.blau { color: #2e74b5; font-weight: bold; }
+.gruen-t { color: #00b050; font-weight: bold; }
+.rot-t { color: #e00000; font-weight: bold; }
+
+/* Lösungsseite (Bildschirm, auch iPad) */
+.lt-kopf-web .lt-box { font-size: clamp(11pt, 3vw, 15pt); }
+.lt-zurueck { font-family: var(--fuss-schrift); font-size: 10.5pt; color: #444; }
+.lt-web { margin-bottom: 1.2em; }
+.lt-web details { margin: .4em 0; border: 1px solid #ccc; border-radius: 6px; padding: .3em .7em; }
+.lt-web summary { cursor: pointer; font-family: var(--fuss-schrift); font-weight: bold; padding: .25em 0; }
+.lt-tipp { background: #fff8d6; }
+.lt-loesung[open] { background: #f6f6f6; }
+.lt-teile-ds { gap: .6em 2em; }
+.lt-ds-loesung .ds { font-size: .95em; }
+.lt-ergebnis { margin: .1em 0 .4em; font-weight: bold; }
+.lt-fuss-web { margin-top: 2em; border-top: 1px solid #000; font-family: var(--fuss-schrift); font-size: 9.5pt; }
+.lt-fehler { color: #b00; }
+@media (max-width: 640px) { .lt-teile { grid-template-columns: repeat(min(var(--spalten), 2), 1fr); } .lt-teile-ds { grid-template-columns: 1fr; } }
+
+/* Übersicht */
+.lt-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6em; }
+.lt-kachel { display: flex; flex-direction: column; padding: .6em .8em; border-radius: 7px; text-decoration: none; color: #000; font-family: var(--fuss-schrift); }
+.lt-kachel b { font-family: var(--kopf-schrift); font-weight: 900; }
+.lt-kachel.stufe-gruen { background: var(--gruen); }
+.lt-kachel.stufe-gelb { background: var(--gelb); }
+.lt-kachel.stufe-rot { background: var(--rot); color: #000; }
+body.lt h1, body.lt h2 { font-family: var(--kopf-schrift); font-weight: 900; }
+
+/* Druckansichten: Kopf als wiederholter Tabellenkopf, Fuß fest am Seitenende */
+.lt-rahmen { width: 100%; border-collapse: collapse; }
+.lt-rahmen > thead > tr > td, .lt-rahmen > tbody > tr > td, .lt-rahmen > tfoot > tr > td { padding: 0; vertical-align: top; }
+.lt-rahmen > thead .lt-kopf { margin-bottom: 1mm; }
+.lt-fuss-platz { height: 7mm; }
+body.lt-druck-blatt, body.lt-druck-hilfe { background: #888; }
+@media screen {
+  .lt-druck-blatt #inhalt, .lt-druck-hilfe #inhalt { background: #fff; margin: 1rem auto; }
+  .lt-druck-blatt #inhalt { padding: 10mm 12mm 8mm; }
+  .lt-druck-hilfe #inhalt { padding: 7mm 8mm 6mm; }
+  .lt-seitenwechsel { border-top: 2px dashed #888; margin: 0 -12mm; }
+  .lt-druck-blatt #inhalt { width: 210mm; min-height: 297mm; max-width: none; }
+  .lt-druck-hilfe #inhalt { width: 210mm; min-height: 148mm; max-width: none; }
+}
+@media print {
+  body.lt-druck-blatt, body.lt-druck-hilfe { background: #fff; }
+  .lt-druck-blatt #inhalt, .lt-druck-hilfe #inhalt { padding: 0; max-width: none; }
+  .lt-druck-blatt .lt-fuss, .lt-druck-hilfe .lt-fuss { position: fixed; left: 0; right: 0; bottom: 0; }
+  .lt-box, .lt-fuss-hilfe { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .lt-aufgabe { break-inside: avoid; }
+  .lt-seitenwechsel { break-before: page; height: 0; }
+}
+.lt-tab-mittig td { text-align: center; }
+.lt-tab small { font-weight: normal; }
+.lt-formel { margin: .2em 0; }
+
+/* Infokasten (z. B. rote Stationen) */
+.lt-kasten { border: 2px solid var(--rot); border-radius: 6px; padding: .3em .6em; margin: .3em 0 .4em; }
+
+/* Laufzettel */
+.lt-kopf-lauf .lt-box { background: var(--grau); }
+.lt-name { margin: .6em 0 .5em; font-size: 11.5pt; display: flex; gap: .5em; }
+.lt-name span { flex: 0 0 9cm; border-bottom: 1px solid #000; }
+.lt-regeln { border: 2px solid var(--lila); border-radius: 6px; padding: .3em .7em; font-size: 10.5pt; margin-bottom: .6em; }
+.lt-regeln ul { margin: .2em 0; padding-left: 1.2em; }
+.lt-regeln li { margin: .1em 0; }
+.lt-lauf { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+.lt-lauf th, .lt-lauf td { white-space: nowrap; border: 1px solid #000; padding: .15em .4em; height: 9.2mm; }
+.lt-lauf th { font-family: var(--fuss-schrift); background: #e6e6e6; height: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.lt-lauf th:nth-child(1) { width: 14mm; } .lt-lauf th:nth-child(3) { width: 22mm; } .lt-lauf th:nth-child(4) { width: 22mm; }
+.lt-lauf th:nth-child(5) { width: 18mm; } .lt-lauf th:nth-child(6) { width: 40mm; }
+.lt-lauf-nr { text-align: center; font-family: var(--kopf-schrift); font-weight: 900; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.lt-lauf-nr.stufe-gruen { background: var(--gruen); } .lt-lauf-nr.stufe-gelb { background: var(--gelb); } .lt-lauf-nr.stufe-rot { background: var(--rot); }
+.lt-lauf-haken { text-align: center; } .lt-lauf-haken span { display: inline-block; width: 5mm; height: 5mm; border: 1px solid #000; vertical-align: middle; }
+.lt-lauf-abschnitt td { height: auto; font-family: var(--fuss-schrift); font-weight: bold; background: #f4f4f4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.lt-laufzettel .lt-link { margin-top: .5em; font-size: 10pt; }
+.lt-block { break-inside: avoid; }
+.lt-fuss-hilfe:empty { background: none; }
