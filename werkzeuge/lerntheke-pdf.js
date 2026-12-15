@@ -27,9 +27,9 @@ async function main() {
     stationen: UM.lerntheke.stationen.map((s) => ({ nr: s.nr, stufe: s.stufe, titel: s.titel })),
     hilfen: UM.lerntheke.hilfen.map((h) => ({ nr: h.nr, titel: h.titel })),
   }));
-  // Dateinamen ohne Umlaute und Sonderzeichen, damit sie in Zip-Dateien unter Windows richtig ankommen
-  const datei = (s) => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')
-    .replace(/[–—]/g, '-').replace(/[\\/:*?"<>|]/g, '-').replace(/-\.pdf$/, '.pdf');
+  // Dateinamen ohne Zeichen, die Windows nicht erlaubt. Umlaute bleiben; Zip-Dateien deshalb mit UTF-8-Kennzeichnung packen
+  // (z. B. Python zipfile), sonst zeigt der Windows-Explorer die Umlaute falsch an.
+  const datei = (s) => s.replace(/[–—]/g, '-').replace(/[\\/:*?"<>|]/g, '-').replace(/-\.pdf$/, '.pdf');
   const auftraege = [
     { url: 'laufzettel.html', name: `${L.titel} - Laufzettel.pdf` },
     ...L.stationen.map((s) => ({ url: `blatt.html?station=${s.nr}`, name: `${L.titel} - Station ${String(s.nr).padStart(2, '0')} ${s.stufe === 'gruen' ? 'grün' : s.stufe} - ${s.titel}.pdf` })),
