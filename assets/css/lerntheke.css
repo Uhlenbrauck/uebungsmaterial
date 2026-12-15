@@ -175,3 +175,4 @@ body.lt-druck-blatt, body.lt-druck-hilfe { background: #888; }
 .lt-lauf-abschnitt td { height: auto; font-family: var(--fuss-schrift); font-weight: bold; background: #f4f4f4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .lt-laufzettel .lt-link { margin-top: .5em; font-size: 10pt; }
 .lt-block { break-inside: avoid; }
+.lt-fuss-hilfe:empty { background: none; }
